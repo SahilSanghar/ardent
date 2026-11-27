@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import Image from "next/image";
 import { Playfair_Display } from "next/font/google";
 
 const playfair = Playfair_Display({
@@ -34,6 +35,50 @@ const testimonials = [
     company: "Leading Hospital",
   },
 ];
+
+const reels = [
+  { kind: "reel", id: "DMajsHuTCY4" },
+  { kind: "p", id: "DBMBze4sjgP" },
+  { kind: "reel", id: "DMamu4SJvFI" },
+  { kind: "p", id: "DAzyKhPIVgf" },
+  { kind: "reel", id: "DMcXvbAtvCd" },
+  { kind: "p", id: "DAm0vDSPVEH" },
+];
+
+// Instagram embeds are 326px wide at minimum and carry a header strip we crop off,
+// so each card scales the embed down to its own width. Retune the header value if Instagram changes it.
+const REEL_CARD_INNER_WIDTH = 246;
+const IG_EMBED_WIDTH = 326;
+const IG_EMBED_HEADER = 56;
+const reelScale = REEL_CARD_INNER_WIDTH / IG_EMBED_WIDTH;
+
+const influencers = [
+  { handle: "niharika_nm", name: "Niharika Nm", photo: "/influencers/niharika_nm.png" },
+  { handle: "fukra_insaan", name: "Abhishek Malhan", photo: "/influencers/fukra_insaan.png" },
+  { handle: "casarthakahuja", name: "Sarthak Ahuja", photo: "/influencers/casarthakahuja.png" },
+  { handle: "anushkarathod98", name: "Anushka Rathod", photo: "/influencers/anushkarathod98.png" },
+  { handle: "bhuvan.bam22", name: "Bhuvan Bam", photo: "/influencers/bhuvan.bam22.png" },
+  { handle: "mostlysane", name: "Prajakta Koli", photo: "/influencers/mostlysane.png" },
+  { handle: "ca_rachanaranade", name: "CA Rachana Ranade", photo: "/influencers/ca_rachanaranade.png" },
+  { handle: "vaibhavsisinty", name: "Vaibhav Sisinty", photo: "/influencers/vaibhavsisinty.jpg" },
+  { handle: "kushakapila", name: "Kusha Kapila", photo: "/influencers/kushakapila.png" },
+  { handle: "ankushbahuguna", name: "Ankush Bahuguna", photo: "/influencers/ankushbahuguna.webp" },
+];
+
+const brandNames = [
+  "Amazon", "AWS", "Vedanta", "MMRDA", "IVCA - IVC Association", "SAML - Synergy Advanced Metals Limited", "Cytiva",
+  "JICA", "Global Health Strategies", "US-India Strategic Partnership Forum", "Jammbo", "NIIT Foundation", "Confederation of Indian Industry",
+  "Concentrix", "AICRA", "Pune Public Policy Festival", "OneTo11", "SFLC.in", "Smile Foundation",
+  "Dots", "Soku", "Nourishing Schools", "Sanskriti School Pune", "TRU Realty", "Qubit", "Client signature logo",
+  "ArkReach", "Banjara Kasuti", "Surya Mother & Child Care", "Kabira Mobility", "Otter.ai", "Aikyam Capital", "The Loom",
+  "DayaRani", "Amrita Hospital", "BNW Developments", "PharmNXT", "JOON Realty", "Kaizen Institute",
+  "Institution crest", "Lovely Professional University", "Amalfa", "Navya", "AM Realty Solutions", "NATHEALTH",
+];
+
+const brandLogos = brandNames.map((name, i) => ({
+  name,
+  src: `/brands/brand-${String(i + 1).padStart(2, "0")}.png`,
+}));
 
 export default function InfluencerHeroWithForm() {
   const [current, setCurrent] = useState(0);
@@ -314,7 +359,7 @@ useEffect(() => {
   <div className="grid lg:grid-cols-2">
 
     {/* LEFT SIDE */}
-    <div className="relative z-20 flex flex-col">
+    <div className="flex flex-col">
 
       {/* Top Light Blue Block */}
       <div className="bg-blue-100 p-10 lg:p-16">
@@ -359,19 +404,97 @@ useEffect(() => {
 
     </div>
 
-    {/* RIGHT SIDE */}
-    <div className="relative z-10 bg-white h-full overflow-hidden lg:-ml-[20%] lg:w-[120%]">
-
-      {/* Themed Image */}
-      <img
-        src="/influencer-testimonial.jpg"
-        className="w-full h-full object-cover object-[35%_center] block"
-      />
-
+    {/* RIGHT SIDE: reels strip */}
+    <div className="flex items-center overflow-hidden bg-white">
+      <div className="flex w-full snap-x snap-mandatory gap-5 overflow-x-auto px-6 py-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {reels.map((reel) => (
+          <div
+            key={reel.id}
+            className="relative aspect-[9/16] w-[250px] shrink-0 snap-center overflow-hidden rounded-[28px] border-2 border-blue-800 bg-black shadow-xl"
+          >
+            <iframe
+              src={`https://www.instagram.com/${reel.kind}/${reel.id}/embed`}
+              title={`Instagram ${reel.id}`}
+              loading="lazy"
+              scrolling="no"
+              allow="encrypted-media; autoplay"
+              className="absolute left-0 border-0"
+              style={{
+                width: IG_EMBED_WIDTH,
+                height: 700,
+                top: -IG_EMBED_HEADER * reelScale,
+                transform: `scale(${reelScale})`,
+                transformOrigin: "top left",
+              }}
+            />
+          </div>
+        ))}
+      </div>
     </div>
 
   </div>
 
+</section>
+
+{/* BRANDS SECTION */}
+<section className="w-full bg-white py-12 md:py-16">
+  <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800`}>
+      Brands we have worked with
+    </h2>
+  </div>
+  <div className="mt-8 overflow-hidden">
+    <div
+      className="flex w-max animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]"
+      style={{ animationDuration: "140s" }}
+    >
+      {[0, 1].map((copy) => (
+        <div key={copy} className="flex shrink-0 items-center gap-12 pr-12" aria-hidden={copy === 1}>
+          {brandLogos.map((brand) => (
+            <img
+              key={brand.name}
+              src={brand.src}
+              alt={copy === 1 ? "" : brand.name}
+              loading="lazy"
+              className="h-12 w-auto max-w-none object-contain"
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* INFLUENCERS SECTION */}
+<section className="w-full bg-blue-100 py-12 md:py-16">
+  <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800`}>
+      Get leading influencers for your brand!
+    </h2>
+  </div>
+  <div className="mt-8 overflow-hidden pb-6">
+    <div className="flex w-max animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]">
+      {[0, 1].map((copy) => (
+        <div key={copy} className="flex shrink-0 gap-5 pr-5" aria-hidden={copy === 1}>
+          {influencers.map((person) => (
+            <a
+              key={person.handle}
+              href={`https://www.instagram.com/${person.handle}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={copy === 1 ? -1 : undefined}
+              className="relative block h-[265px] w-[200px] shrink-0 overflow-hidden rounded-[28px] border-2 border-blue-800 bg-white shadow-[0_16px_16px_-10px_rgba(0,0,0,0.3)]"
+            >
+              <Image src={person.photo} alt={copy === 1 ? "" : person.name} fill sizes="200px" className="object-cover object-top" />
+              <span className="absolute inset-x-0 bottom-0 bg-blue-800 py-2 text-center text-sm text-white">
+                @{person.handle}
+              </span>
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
 </section>
 
 {/* CTA BANNER SECTION */}
@@ -411,7 +534,7 @@ useEffect(() => {
             : "bg-white text-black border-2 border-blue-800"
         }`}
       >
-        Work with us?
+        Looking for a job
         <img src={formMode === "job" ? "/arrow-blue.png" : "/arrow-white.png"} alt="" className="size-8" />
       </button>
     </div>
@@ -466,7 +589,7 @@ useEffect(() => {
               : "bg-white text-black border-2 border-blue-800"
           }`}
         >
-          Work with us?
+          Looking for a job
           <img
             src={formMode === "job" ? "/arrow-blue.png" : "/arrow-white.png"}
             alt=""
