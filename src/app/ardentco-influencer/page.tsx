@@ -36,21 +36,8 @@ const testimonials = [
   },
 ];
 
-const reels = [
-  { kind: "reel", id: "DMajsHuTCY4" },
-  { kind: "p", id: "DBMBze4sjgP" },
-  { kind: "reel", id: "DMamu4SJvFI" },
-  { kind: "p", id: "DAzyKhPIVgf" },
-  { kind: "reel", id: "DMcXvbAtvCd" },
-  { kind: "p", id: "DAm0vDSPVEH" },
-];
-
-// Instagram embeds are 326px wide at minimum and carry a header strip we crop off,
-// so each card scales the embed down to its own width. Retune the header value if Instagram changes it.
-const REEL_CARD_INNER_WIDTH = 246;
-const IG_EMBED_WIDTH = 326;
-const IG_EMBED_HEADER = 56;
-const reelScale = REEL_CARD_INNER_WIDTH / IG_EMBED_WIDTH;
+// Videos live in public/reels as reel-1.mp4 ... reel-6.mp4, in the order the client listed their Instagram links.
+const reels = Array.from({ length: 6 }, (_, i) => `/reels/reel-${i + 1}.mp4`);
 
 const influencers = [
   { handle: "niharika_nm", name: "Niharika Nm", photo: "/influencers/niharika_nm.png" },
@@ -405,28 +392,25 @@ useEffect(() => {
     </div>
 
     {/* RIGHT SIDE: reels strip */}
-    <div className="flex items-center overflow-hidden bg-white">
-      <div className="flex w-full snap-x snap-mandatory gap-5 overflow-x-auto px-6 py-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {reels.map((reel) => (
-          <div
-            key={reel.id}
-            className="relative aspect-[9/16] w-[250px] shrink-0 snap-center overflow-hidden rounded-[28px] border-2 border-blue-800 bg-black shadow-xl"
-          >
-            <iframe
-              src={`https://www.instagram.com/${reel.kind}/${reel.id}/embed`}
-              title={`Instagram ${reel.id}`}
-              loading="lazy"
-              scrolling="no"
-              allow="encrypted-media; autoplay"
-              className="absolute left-0 border-0"
-              style={{
-                width: IG_EMBED_WIDTH,
-                height: 700,
-                top: -IG_EMBED_HEADER * reelScale,
-                transform: `scale(${reelScale})`,
-                transformOrigin: "top left",
-              }}
-            />
+    <div className="flex items-center overflow-hidden bg-white py-8">
+      <div
+        className="flex w-max animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]"
+        style={{ animationDuration: "60s" }}
+      >
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0 gap-5 pr-5" aria-hidden={copy === 1}>
+            {reels.map((src) => (
+              <video
+                key={src}
+                src={src}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="aspect-[9/16] w-[250px] shrink-0 rounded-[28px] border-2 border-blue-800 bg-black object-cover shadow-xl"
+              />
+            ))}
           </div>
         ))}
       </div>
@@ -439,7 +423,7 @@ useEffect(() => {
 {/* BRANDS SECTION */}
 <section className="w-full bg-white py-12 md:py-16">
   <div className="max-w-6xl mx-auto px-6 md:px-10">
-    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800`}>
+    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800 text-center`}>
       Brands we have worked with
     </h2>
   </div>
@@ -468,7 +452,7 @@ useEffect(() => {
 {/* INFLUENCERS SECTION */}
 <section className="w-full bg-blue-100 py-12 md:py-16">
   <div className="max-w-6xl mx-auto px-6 md:px-10">
-    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800`}>
+    <h2 className={`${playfair.className} text-3xl lg:text-4xl text-blue-800 text-center`}>
       Get leading influencers for your brand!
     </h2>
   </div>
