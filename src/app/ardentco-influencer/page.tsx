@@ -392,13 +392,13 @@ useEffect(() => {
     </div>
 
     {/* RIGHT SIDE: reels strip */}
-    <div className="flex items-center overflow-hidden bg-white py-8">
+    <div className="relative min-h-[480px] overflow-hidden bg-white">
       <div
-        className="flex w-max animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]"
+        className="absolute inset-y-4 left-0 flex w-max animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]"
         style={{ animationDuration: "60s" }}
       >
         {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0 gap-5 pr-5" aria-hidden={copy === 1}>
+          <div key={copy} className="flex h-full shrink-0 gap-5 pr-5" aria-hidden={copy === 1}>
             {reels.map((src) => (
               <video
                 key={src}
@@ -408,7 +408,7 @@ useEffect(() => {
                 loop
                 playsInline
                 preload="metadata"
-                className="aspect-[9/16] w-[250px] shrink-0 rounded-[28px] border-2 border-blue-800 bg-black object-cover shadow-xl"
+                className="aspect-[9/16] h-full shrink-0 rounded-[28px] border-2 border-blue-800 bg-black object-cover shadow-xl"
               />
             ))}
           </div>
