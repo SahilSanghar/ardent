@@ -349,7 +349,7 @@ useEffect(() => {
     <div className="flex flex-col">
 
       {/* Top Light Blue Block */}
-      <div className="bg-blue-100 p-10 lg:p-16">
+      <div className="bg-blue-100 p-10 lg:px-16 lg:py-6">
         <h2 className={`${playfair.className} text-4xl lg:text-5xl text-black leading-tight`}>
           <span className="italic font-bold">Hear</span> <br />
           from our <br />
@@ -358,7 +358,7 @@ useEffect(() => {
       </div>
 
       {/* Bottom Content */}
-      <div className="bg-blue-800 p-10 lg:p-[90px] h-full lg:min-h-[650px] relative overflow-hidden">
+      <div className="bg-blue-800 p-10 lg:px-16 lg:py-10 h-full lg:min-h-[380px] relative overflow-hidden">
 
   {/* Slides */}
   <div className="transition-all duration-700 ease-in-out">
