@@ -67,11 +67,11 @@ useEffect(() => {
 }, []);
 
   const router = useRouter();
-  const [formMode, setFormMode] = useState<"client" | "job">("client");
+  const [formMode, setFormMode] = useState<"client" | "job" | "influencer">("client");
   const [showContactSection, setShowContactSection] = useState(false);
   const contactSectionRef = useRef<HTMLElement>(null);
 
-  const openContactSection = (mode: "client" | "job") => {
+  const openContactSection = (mode: "client" | "job" | "influencer") => {
     setFormMode(mode);
     setShowContactSection(true);
     requestAnimationFrame(() => {
@@ -91,6 +91,7 @@ useEffect(() => {
     designation: "",
     email: "",
     phone: "",
+    instagram: "",
     message: "",
     department: "",
     cv: null as File | null,
@@ -98,6 +99,27 @@ useEffect(() => {
 
   const handleInputChange = (field: keyof typeof formData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleInfluencerSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStatus("");
+    setIsSubmitting(true);
+
+    try {
+      await axios.post("/api/marketing-agency-in-india-influencer-submit", {
+        name: formData.fullName,
+        instagram: formData.instagram,
+        phone: formData.phone,
+        email: formData.email,
+        message: formData.message,
+      });
+      router.replace("/marketing-agency-in-india/success/influencer");
+    } catch (err) {
+      setStatus("Network error. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleClientSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -419,8 +441,20 @@ useEffect(() => {
             : "bg-white text-black border-2 border-blue-800"
         }`}
       >
-        I am a client
+        I am a Brand
         <img src={formMode === "client" ? "/arrow-blue.png" : "/arrow-white.png"} alt="" className="size-8" />
+      </button>
+      <button
+        type="button"
+        onClick={() => openContactSection("influencer")}
+        className={`flex items-center justify-between gap-6 px-6 py-3 rounded-md font-bold hover:opacity-90 transition ${
+          formMode === "influencer"
+            ? "bg-blue-800 text-white"
+            : "bg-white text-black border-2 border-blue-800"
+        }`}
+      >
+        I am an influencer
+        <img src={formMode === "influencer" ? "/arrow-blue.png" : "/arrow-white.png"} alt="" className="size-8" />
       </button>
       <button
         type="button"
@@ -469,9 +503,26 @@ useEffect(() => {
               : "bg-white text-black border-2 border-blue-800"
           }`}
         >
-          I am a client
+          I am a Brand
           <img
             src={formMode === "client" ? "/arrow-blue.png" : "/arrow-white.png"}
+            alt=""
+            className="size-8"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFormMode("influencer")}
+          className={`flex items-center justify-between gap-6 px-6 py-3 rounded-md font-bold transition ${
+            formMode === "influencer"
+              ? "bg-blue-800 text-white"
+              : "bg-white text-black border-2 border-blue-800"
+          }`}
+        >
+          I am an influencer
+          <img
+            src={formMode === "influencer" ? "/arrow-blue.png" : "/arrow-white.png"}
             alt=""
             className="size-8"
           />
@@ -588,6 +639,86 @@ useEffect(() => {
             className="flex mx-auto bg-black text-white font-bold py-2.5 px-6 rounded-md justify-center disabled:opacity-70"
           >
             {isSubmitting ? "Sending..." : "Book a call with us"}
+          </button>
+
+          {status && <p className="text-sm text-center font-bold text-black">{status}</p>}
+        </form>
+      ) : formMode === "influencer" ? (
+        <form onSubmit={handleInfluencerSubmit} className="space-y-5">
+          <div className="flex flex-col">
+            <label htmlFor="infFullName" className="text-black font-bold mb-1 text-sm">Full Name</label>
+            <input
+              type="text"
+              id="infFullName"
+              placeholder="Full Name"
+              value={formData.fullName}
+              onChange={(e) => handleInputChange("fullName", e.target.value)}
+              className="w-full px-4 py-2 border border-black rounded-md focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col">
+            <label htmlFor="infInstagram" className="text-black font-bold mb-1 text-sm">Instagram Profile Link</label>
+            <input
+              type="text"
+              id="infInstagram"
+              placeholder="instagram.com/yourhandle"
+              value={formData.instagram}
+              onChange={(e) => handleInputChange("instagram", e.target.value)}
+              className="w-full px-4 py-2 border border-black rounded-md focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col">
+            <label htmlFor="infEmail" className="text-black font-bold mb-1 text-sm">Email</label>
+            <input
+              type="email"
+              id="infEmail"
+              placeholder="you@email.com"
+              value={formData.email}
+              onChange={(e) => handleInputChange("email", e.target.value)}
+              className="w-full px-4 py-2 border border-black rounded-md focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="flex flex-col">
+            <label htmlFor="infPhone" className="text-black font-bold mb-1 text-sm">Phone number</label>
+            <div className="flex gap-2">
+              <select className="px-3 py-2 border border-black rounded-md bg-black text-white font-bold">
+                <option>IND</option>
+              </select>
+              <input
+                type="tel"
+                id="infPhone"
+                placeholder="+91xxxxxxxxxx"
+                value={formData.phone}
+                onChange={(e) => handleInputChange("phone", e.target.value)}
+                className="flex-grow min-w-0 px-4 py-2 border border-black rounded-md focus:outline-none"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col">
+            <label htmlFor="infMessage" className="text-black font-bold mb-1 text-sm">Message</label>
+            <textarea
+              id="infMessage"
+              placeholder="Tell us about your content and audience"
+              value={formData.message}
+              onChange={(e) => handleInputChange("message", e.target.value)}
+              className="w-full px-4 py-2 border border-black rounded-md resize-none focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="flex mx-auto bg-black text-white font-bold py-2.5 px-6 rounded-md justify-center disabled:opacity-70"
+          >
+            {isSubmitting ? "Sending..." : "Join as an influencer"}
           </button>
 
           {status && <p className="text-sm text-center font-bold text-black">{status}</p>}
