@@ -642,16 +642,19 @@ useEffect(() => {
 
           <div className="flex flex-col">
             <label htmlFor="budget" className="text-black font-bold mb-1 text-sm">Budget</label>
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
+            <select
               id="budget"
-              placeholder="Enter your budget"
               value={formData.budget}
               onChange={(e) => handleInputChange("budget", e.target.value)}
-              className="w-full px-4 py-2 border border-black rounded-md focus:outline-none"
-            />
+              className="w-full px-4 py-2 border border-black rounded-md focus:outline-none cursor-pointer"
+            >
+              <option value="">Select your budget</option>
+              <option value="Below ₹50K">Below ₹50K</option>
+              <option value="₹50K–₹1 Lakh">₹50K–₹1 Lakh</option>
+              <option value="₹1–3 Lakh">₹1–3 Lakh</option>
+              <option value="₹3–5 Lakh">₹3–5 Lakh</option>
+              <option value="Above ₹5 Lakh">Above ₹5 Lakh</option>
+            </select>
           </div>
 
           <div className="flex flex-col">

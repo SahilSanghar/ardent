@@ -13,6 +13,14 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const BUDGET_RANGES = [
+  "Below ₹50K",
+  "₹50K–₹1 Lakh",
+  "₹1–3 Lakh",
+  "₹3–5 Lakh",
+  "Above ₹5 Lakh",
+];
+
 export async function POST(request: NextRequest) {
   const {
   name,
@@ -20,9 +28,11 @@ export async function POST(request: NextRequest) {
   designation,
   phone,
   email,
-  budget,
+  budget: rawBudget,
   message
 } = await request.json();
+  // Only the dropdown values are accepted; anything else is treated as not provided.
+  const budget = BUDGET_RANGES.includes(rawBudget) ? rawBudget : "";
 
   try {
     // Send email

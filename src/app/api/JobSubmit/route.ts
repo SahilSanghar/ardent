@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
   const email = formData.get("email") as string;
   const department = formData.get("department") as string;
   const cv = formData.get("cv") as File;
+  const source = ((formData.get("source") as string) || "").replace(/[\r\n<>&"']/g, " ").trim();
 
   // check if file is empty
   if (!cv) {
@@ -41,19 +42,23 @@ export async function POST(request: NextRequest) {
       to: "rushali.k@ardentco.in", // Where you want to receive emails
       // to: "famousforgames@gmail.com",
       replyTo: email, // Set reply-to as sender's email
-      subject: `Job Application Submitted by ${email}`,
+      subject: source
+        ? `Job Application (${source}) Submitted by ${email}`
+        : `Job Application Submitted by ${email}`,
       text: `
           Name: ${firstName + " " + lastName}
           Phone: ${phone}
           Email: ${email}
-          Department: ${department}
+          Department: ${department}${source ? `
+          Source page: ${source}` : ""}
         `,
       html: `
           <h1>Job Application Form</h1>
           <p><strong>Name:</strong> ${firstName} ${lastName}</p>
           <p><strong>Phone:</strong> ${phone}</p>
           <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Departmnet:</strong> ${department}</p>
+          <p><strong>Departmnet:</strong> ${department}</p>${source ? `
+          <p><strong>Source page:</strong> ${source}</p>` : ""}
         `,
       attachments: [
         {
